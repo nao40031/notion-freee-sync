@@ -4,7 +4,7 @@ import {mkdtemp,rm,writeFile} from "node:fs/promises";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {createGateLedger} from "../src/formal-sync.mjs";
-import {runFirstRegistration,reconcileFirstRegistration} from "../src/first-registration.mjs";
+import {runFirstRegistration,runNotionButtonFirstRegistration,reconcileFirstRegistration} from "../src/first-registration.mjs";
 import {createOAuthTokenProvider} from "../src/oauth-token-provider.mjs";
 import {generateInvoiceDraft} from "../src/invoice-draft.mjs";
 import {createLedgerBackedInvoiceDraftRuntime} from "../src/invoice-draft-runtime.mjs";
@@ -37,6 +37,25 @@ test("first registration uses the shared SQLite gate, read-back, and no duplicat
   const dir=await mkdtemp(join(tmpdir(),"first-registration-")),request=makeRequest(),world=registerTestWorld(dir,request);await world.init();
   try{const ports=requestPorts(world,request),first=await runFirstRegistration({request,...ports});assert.equal(first.status,"complete");assert.equal(first.freee_id,"5001");assert.equal(first.updated_pages,2);assert.equal(world.posts,1);assert.equal(world.mutations,2);
     const again=await runFirstRegistration({request,...ports});assert.equal(again.status,"complete");assert.equal(again.updated_pages,0);assert.equal(world.posts,1);assert.equal(world.mutations,2);const status=await ports.ledger.status();assert.equal(status.lease,null);assert.equal(status.ops.filter(x=>x[5]==="succeeded").length,3);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test("Notion button requires its own entry and exact request timestamp",async()=>{
+  const dir=await mkdtemp(join(tmpdir(),"button-registration-")),request=makeRequest(),world=registerTestWorld(dir,request);
+  request.notion_button_requested_at=new Date().toISOString();
+  await world.init();
+  try{
+    const ports=requestPorts(world,request);
+    const approve=async(preview,time)=>({...authorization(request),origin:"notion_button_request",
+      notion_button_requested_at:time,freee_payload_sha256:preview.freee_payload_sha256});
+    await assert.rejects(()=>runFirstRegistration({request,...ports,
+      approvalProvider:preview=>approve(preview,request.notion_button_requested_at)}),/registration_approval_scope_invalid/);
+    await assert.rejects(()=>runNotionButtonFirstRegistration({request,...ports,
+      approvalProvider:preview=>approve(preview,"2000-01-01T00:00:00.000Z")}),/registration_approval_scope_invalid/);
+    assert.equal(world.posts,0);
+    assert.equal((await runNotionButtonFirstRegistration({request,...ports,
+      approvalProvider:preview=>approve(preview,request.notion_button_requested_at)})).status,"complete");
+    assert.equal(world.posts,1);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
 

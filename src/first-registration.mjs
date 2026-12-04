@@ -6,9 +6,11 @@ const norm=v=>String(v??"").replaceAll("-","").toLowerCase();
 function docKey(r){return `${r.company_id}|${r.document_type}|${r.document_number}`;}
 function freeeType(t){if(t!=="quotation"&&t!=="invoice")throw Error("registration_document_type_invalid");return t;}
 function freeeId(value,type){const id=value?.[type]?.id??value?.data?.[type]?.id??value?.id??value?.[`${type}_id`]??value?.data?.id;if(!/^\d+$/.test(String(id??"")))throw Error("registration_freee_id_missing");return String(id);}
-function validateAuthorization(auth,request,payloadHash,registration,now){
+function validateAuthorization(auth,request,payloadHash,registration,now,origin){
   const issued=Date.parse(auth?.issued_at),expires=Date.parse(auth?.expires_at);
-  if(auth?.approved!==true||auth?.origin!=="host_interactive_approval"||typeof auth?.approval_id!=="string"||!auth.approval_id||
+  if(auth?.approved!==true||auth?.origin!==origin||typeof auth?.approval_id!=="string"||!auth.approval_id||
+    (origin==="notion_button_request"&&(!Number.isFinite(Date.parse(request.notion_button_requested_at))||
+      auth.notion_button_requested_at!==request.notion_button_requested_at))||
     !Number.isFinite(issued)||!Number.isFinite(expires)||issued>now||expires<=now||expires<=issued||expires-issued>60*60*1000||
     auth.request_id!==request.request_id||auth.company_id!==Number(request.company_id)||auth.document_type!==request.document_type||
     auth.document_number!==request.document_number||auth.freee_payload_sha256!==payloadHash||
@@ -52,7 +54,17 @@ function verifyFreeeDocument({request,body,document,id}){
 
 /** One approved first registration, using the same lease/external_ops gate as
  * registered sync. This workflow never retries a possibly-sent freee POST. */
-export async function runFirstRegistration({request,approvalProvider,preflight,freeePost,freeeGet,notion,ledger,verifyFreee=null,now=Date.now}={}){
+export function runFirstRegistration(options){
+  return register(options,"host_interactive_approval");
+}
+
+/** Dedicated host entry for a verified Notion request. The host owns the
+ * request source and its access rules; the core still binds the exact write. */
+export function runNotionButtonFirstRegistration(options){
+  return register(options,"notion_button_request");
+}
+
+async function register({request,approvalProvider,preflight,freeePost,freeeGet,notion,ledger,verifyFreee=null,now=Date.now}={},origin){
   if(!request||typeof request!=="object"||!request.request_id||!/^\d+$/.test(String(request.company_id))||!/^\d+$/.test(String(request.partner_id))||
     !request.document_number||!request.notion_header_id||!Array.isArray(request.notion_line_ids)||!request.body||typeof approvalProvider!=="function"||
     typeof preflight!=="function"||typeof freeePost!=="function"||typeof freeeGet!=="function"||typeof notion?.getPage!=="function"||typeof notion?.updatePage!=="function"||
@@ -75,8 +87,10 @@ export async function runFirstRegistration({request,approvalProvider,preflight,f
   const preview=Object.freeze({request_id:request.request_id,document_type:type,company_id:Number(request.company_id),partner_id:Number(request.partner_id),document_number:request.document_number,
     notion_header_id:request.notion_header_id,notion_line_ids:[...request.notion_line_ids],freee_payload_sha256:payloadHash,freee_path:path,preflight:structuredClone(first),
     notion_header_datasource:registration.header.datasource,notion_header_properties:Object.keys(registration.header.properties).sort(),
-    notion_line_datasources:registration.lines.map(x=>x.datasource),notion_line_properties:registration.lines.map(x=>Object.keys(x.properties).sort()),effects:["one freee draft POST","update only the supplied existing Notion pages"]});
-  const auth=validateAuthorization(await approvalProvider(preview),request,payloadHash,registration,now());if(Date.parse(auth.expires_at)<=now())throw Error("registration_approval_expired");
+    notion_line_datasources:registration.lines.map(x=>x.datasource),notion_line_properties:registration.lines.map(x=>Object.keys(x.properties).sort()),
+    ...(origin==="notion_button_request"?{notion_button_requested_at:request.notion_button_requested_at}:{}),
+    effects:["one freee draft POST","update only the supplied existing Notion pages"]});
+  const auth=validateAuthorization(await approvalProvider(preview),request,payloadHash,registration,now(),origin);if(Date.parse(auth.expires_at)<=now())throw Error("registration_approval_expired");
   const lease=await ledger.acquire(),freeeEvidence=externalEvidence({request,operationKey:freeeOp,method:`freee.${type}.create`,target:freeeTarget,payloadHash,auth});
   try{
     let id,verified;
@@ -119,7 +133,8 @@ export async function runFirstRegistration({request,approvalProvider,preflight,f
         let readback=null;try{readback=await notion.getPage(patch.page_id);}catch{}
         if(pageMatches(readback,patch)){await ledger.externalFinish({lease,evidence:{...evidence,result_id:patch.page_id}});continue;}
         await ledger.externalUnknown({lease,evidence}).catch(()=>{});return {status:"partial_unknown",reason:"notion_registration_result_unknown",freee_id:id,completed_pages:patches.indexOf(patch),automatic_retry:false};}}
-    return {status:"complete",request_id:request.request_id,freee_id:id,updated_pages:notionWriteCalls};
+    return {status:"complete",request_id:request.request_id,freee_id:id,updated_pages:notionWriteCalls,
+      ...(origin==="notion_button_request"?{report_url:record.report_url??null}:{})};
   }finally{await ledger.release(lease);}
 }
 
