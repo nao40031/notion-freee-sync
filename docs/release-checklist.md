@@ -8,3 +8,5 @@
 - Review README, setup and safety limits.
 - Run `npm test` and `npm run scan` from a clean checkout.
 - Only after owner review, create the Public repository and publish the reviewed commit.
+
+For a Notion workspace change, update [the reference definition](notion-workspace.json), the setup and acceptance steps, and the adopting deployment's private version mapping together. Verify all logical relations, targets, variables, formulas, and view filters resolve in a new environment. Reopen saved UI-only actions to compare their order and targets. Check the exact staged Public diff for workspace URLs, instance IDs, credentials, customer or business document data, and screenshots before publication. After publishing, read back the immutable commit and confirm it contains the same reviewed configuration. Repeat this process when the host trigger changes.

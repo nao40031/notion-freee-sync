@@ -1,0 +1,1035 @@
+{
+  "formatVersion": 1,
+  "scope": "Phase 2 reference workspace",
+  "values": {
+    "FREEE_COMPANY_ID": {
+      "type": "rich_text",
+      "example": "{{YOUR_FREEE_COMPANY_ID}}"
+    },
+    "DEFAULT_TAX_RATE": {
+      "type": "number",
+      "example": 10
+    },
+    "TAX_PROFILE": {
+      "tax_entry_method": "out",
+      "tax_fraction": "omit",
+      "line_amount_fraction": "omit",
+      "withholding_tax_entry_method": "out",
+      "partner_title": "御中"
+    }
+  },
+  "dataSources": {
+    "project": {
+      "name": "プロジェクト",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "名前",
+          "type": "title"
+        },
+        "counterparty": {
+          "name": "取引先",
+          "type": "relation",
+          "target": "counterparty"
+        },
+        "tasks": {
+          "name": "タスク一覧",
+          "type": "relation",
+          "target": "task",
+          "syncedProperty": "project",
+          "writeOn": "task"
+        }
+      }
+    },
+    "task": {
+      "name": "タスク",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "タスク名",
+          "type": "title"
+        },
+        "project": {
+          "name": "プロジェクト",
+          "type": "relation",
+          "target": "project",
+          "cardinality": "single",
+          "syncedProperty": "tasks"
+        },
+        "priceItem": {
+          "name": "価格品目",
+          "type": "relation",
+          "target": "price"
+        },
+        "quantity": {
+          "name": "工数・数量(請求用)",
+          "type": "number"
+        },
+        "selected": {
+          "name": "帳票作成対象",
+          "type": "checkbox"
+        },
+        "quoteTarget": {
+          "name": "生成先見積書",
+          "type": "relation",
+          "target": "quote",
+          "cardinality": "single"
+        },
+        "invoiceTarget": {
+          "name": "生成先請求書",
+          "type": "relation",
+          "target": "invoice",
+          "cardinality": "single"
+        },
+        "copyUnit": {
+          "name": "帳票転記単位",
+          "type": "formula",
+          "formula": "copyUnit"
+        },
+        "copyPrice": {
+          "name": "帳票転記単価",
+          "type": "formula",
+          "formula": "copyPrice"
+        },
+        "copySubtotal": {
+          "name": "帳票転記税抜",
+          "type": "formula",
+          "formula": "copySubtotal"
+        },
+        "quoteLineNumber": {
+          "name": "見積転記行番号",
+          "type": "formula",
+          "formula": "lineOrder",
+          "tokens": {
+            "TARGET_RELATION": "生成先見積書"
+          }
+        },
+        "invoiceLineNumber": {
+          "name": "請求転記行番号",
+          "type": "formula",
+          "formula": "lineOrder",
+          "tokens": {
+            "TARGET_RELATION": "生成先請求書"
+          }
+        }
+      }
+    },
+    "price": {
+      "name": "価格表",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "名前",
+          "type": "title"
+        },
+        "amount": {
+          "name": "単価",
+          "type": "number"
+        },
+        "unit": {
+          "name": "単価基準",
+          "type": "rich_text"
+        }
+      }
+    },
+    "quote": {
+      "name": "見積書",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "見積書名",
+          "type": "title"
+        },
+        "project": {
+          "name": "プロジェクト",
+          "type": "relation",
+          "target": "project"
+        },
+        "details": {
+          "name": "見積明細",
+          "type": "relation",
+          "target": "quoteLine",
+          "syncedProperty": "parent",
+          "writeOn": "detail"
+        },
+        "taskOrder": {
+          "name": "対象タスク順",
+          "type": "relation",
+          "target": "task"
+        },
+        "expectedLines": {
+          "name": "期待明細数",
+          "type": "number"
+        },
+        "subject": {
+          "name": "件名",
+          "type": "rich_text"
+        },
+        "counterpartyLabel": {
+          "name": "取引先",
+          "type": "rollup",
+          "relation": "project",
+          "property": "counterparty",
+          "function": "show_original"
+        },
+        "company": {
+          "name": "freee事業所ID",
+          "type": "rich_text"
+        },
+        "partner": {
+          "name": "freee取引先ID",
+          "type": "rich_text"
+        },
+        "officialNumber": {
+          "name": "freee正式番号",
+          "type": "rich_text"
+        },
+        "remoteId": {
+          "name": "freee帳票ID",
+          "type": "rich_text"
+        },
+        "remoteUrl": {
+          "name": "freee帳票URL",
+          "type": "url"
+        },
+        "branch": {
+          "name": "枝番",
+          "type": "number"
+        },
+        "subtotal": {
+          "name": "税抜合計",
+          "type": "number"
+        },
+        "tax": {
+          "name": "税額",
+          "type": "number"
+        },
+        "total": {
+          "name": "税込合計",
+          "type": "number"
+        },
+        "inputState": {
+          "name": "入力状態",
+          "type": "select",
+          "options": [
+            "Notion下書き",
+            "登録処理中",
+            "freee登録済",
+            "要確認"
+          ]
+        },
+        "syncState": {
+          "name": "同期状態",
+          "type": "select",
+          "options": [
+            "未同期",
+            "同期中",
+            "同期済",
+            "不整合"
+          ]
+        },
+        "syncedAt": {
+          "name": "同期日時",
+          "type": "date"
+        },
+        "syncHash": {
+          "name": "同期元ハッシュ",
+          "type": "rich_text"
+        },
+        "generationId": {
+          "name": "生成要求ID",
+          "type": "rich_text"
+        },
+        "error": {
+          "name": "エラー詳細",
+          "type": "rich_text"
+        },
+        "registrationRequestedAt": {
+          "name": "freee登録要求日時",
+          "type": "date"
+        },
+        "registrationResult": {
+          "name": "freee登録結果",
+          "type": "rich_text"
+        },
+        "syncRequestedAt": {
+          "name": "freee同期要求日時",
+          "type": "date"
+        },
+        "syncResult": {
+          "name": "freee同期結果",
+          "type": "rich_text"
+        },
+        "draftTotal": {
+          "name": "下書き帳票合計",
+          "type": "formula",
+          "formula": "draftTotal",
+          "tokens": {
+            "DETAILS_RELATION": "見積明細"
+          }
+        },
+        "date": {
+          "name": "見積日",
+          "type": "date"
+        }
+      }
+    },
+    "quoteLine": {
+      "name": "見積明細",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "明細名",
+          "type": "title"
+        },
+        "parent": {
+          "name": "見積書",
+          "type": "relation",
+          "target": "quote",
+          "syncedProperty": "details",
+          "cardinality": "single"
+        },
+        "task": {
+          "name": "元タスク",
+          "type": "relation",
+          "target": "task"
+        },
+        "priceItem": {
+          "name": "価格品目",
+          "type": "relation",
+          "target": "price"
+        },
+        "quantity": {
+          "name": "数量",
+          "type": "number"
+        },
+        "unitPrice": {
+          "name": "単価",
+          "type": "number"
+        },
+        "unit": {
+          "name": "単位",
+          "type": "rich_text"
+        },
+        "taxRate": {
+          "name": "税率",
+          "type": "number"
+        },
+        "lineNumber": {
+          "name": "行番号",
+          "type": "number"
+        },
+        "subtotal": {
+          "name": "税抜金額",
+          "type": "number"
+        },
+        "draftSubtotal": {
+          "name": "下書き税抜金額",
+          "type": "formula",
+          "formula": "draftLineSubtotal"
+        },
+        "remoteLineId": {
+          "name": "freee明細ID",
+          "type": "rich_text"
+        },
+        "source": {
+          "name": "取得元",
+          "type": "select",
+          "options": [
+            "Notion下書き",
+            "freee現在値"
+          ]
+        },
+        "memo": {
+          "name": "備考",
+          "type": "rich_text"
+        },
+        "summary": {
+          "name": "摘要",
+          "type": "rich_text"
+        },
+        "invoiceTarget": {
+          "name": "生成先請求書",
+          "type": "relation",
+          "target": "invoice",
+          "cardinality": "single"
+        }
+      }
+    },
+    "invoice": {
+      "name": "請求書",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "請求書名",
+          "type": "title"
+        },
+        "project": {
+          "name": "プロジェクト",
+          "type": "relation",
+          "target": "project"
+        },
+        "details": {
+          "name": "請求明細",
+          "type": "relation",
+          "target": "invoiceLine",
+          "syncedProperty": "parent",
+          "writeOn": "detail"
+        },
+        "taskOrder": {
+          "name": "対象タスク順",
+          "type": "relation",
+          "target": "task"
+        },
+        "expectedLines": {
+          "name": "期待明細数",
+          "type": "number"
+        },
+        "subject": {
+          "name": "件名",
+          "type": "rich_text"
+        },
+        "counterpartyLabel": {
+          "name": "取引先",
+          "type": "rollup",
+          "relation": "project",
+          "property": "counterparty",
+          "function": "show_original"
+        },
+        "company": {
+          "name": "freee事業所ID",
+          "type": "rich_text"
+        },
+        "partner": {
+          "name": "freee取引先ID",
+          "type": "rich_text"
+        },
+        "officialNumber": {
+          "name": "freee正式番号",
+          "type": "rich_text"
+        },
+        "remoteId": {
+          "name": "freee帳票ID",
+          "type": "rich_text"
+        },
+        "remoteUrl": {
+          "name": "freee帳票URL",
+          "type": "url"
+        },
+        "branch": {
+          "name": "枝番",
+          "type": "number"
+        },
+        "subtotal": {
+          "name": "税抜合計",
+          "type": "number"
+        },
+        "tax": {
+          "name": "税額",
+          "type": "number"
+        },
+        "total": {
+          "name": "税込合計",
+          "type": "number"
+        },
+        "inputState": {
+          "name": "入力状態",
+          "type": "select",
+          "options": [
+            "Notion下書き",
+            "登録処理中",
+            "freee登録済",
+            "要確認"
+          ]
+        },
+        "syncState": {
+          "name": "同期状態",
+          "type": "select",
+          "options": [
+            "未同期",
+            "同期中",
+            "同期済",
+            "不整合"
+          ]
+        },
+        "syncedAt": {
+          "name": "同期日時",
+          "type": "date"
+        },
+        "syncHash": {
+          "name": "同期元ハッシュ",
+          "type": "rich_text"
+        },
+        "generationId": {
+          "name": "生成要求ID",
+          "type": "rich_text"
+        },
+        "error": {
+          "name": "エラー詳細",
+          "type": "rich_text"
+        },
+        "registrationRequestedAt": {
+          "name": "freee登録要求日時",
+          "type": "date"
+        },
+        "registrationResult": {
+          "name": "freee登録結果",
+          "type": "rich_text"
+        },
+        "syncRequestedAt": {
+          "name": "freee同期要求日時",
+          "type": "date"
+        },
+        "syncResult": {
+          "name": "freee同期結果",
+          "type": "rich_text"
+        },
+        "draftTotal": {
+          "name": "下書き帳票合計",
+          "type": "formula",
+          "formula": "draftTotal",
+          "tokens": {
+            "DETAILS_RELATION": "請求明細"
+          }
+        },
+        "date": {
+          "name": "請求日",
+          "type": "date"
+        },
+        "paymentDate": {
+          "name": "支払期日",
+          "type": "date"
+        },
+        "sourceQuote": {
+          "name": "元見積書",
+          "type": "relation",
+          "target": "quote",
+          "cardinality": "single"
+        }
+      }
+    },
+    "invoiceLine": {
+      "name": "請求明細",
+      "existingLookup": false,
+      "properties": {
+        "title": {
+          "name": "明細名",
+          "type": "title"
+        },
+        "parent": {
+          "name": "請求書",
+          "type": "relation",
+          "target": "invoice",
+          "syncedProperty": "details",
+          "cardinality": "single"
+        },
+        "task": {
+          "name": "元タスク",
+          "type": "relation",
+          "target": "task"
+        },
+        "priceItem": {
+          "name": "価格品目",
+          "type": "relation",
+          "target": "price"
+        },
+        "quantity": {
+          "name": "数量",
+          "type": "number"
+        },
+        "unitPrice": {
+          "name": "単価",
+          "type": "number"
+        },
+        "unit": {
+          "name": "単位",
+          "type": "rich_text"
+        },
+        "taxRate": {
+          "name": "税率",
+          "type": "number"
+        },
+        "lineNumber": {
+          "name": "行番号",
+          "type": "number"
+        },
+        "subtotal": {
+          "name": "税抜金額",
+          "type": "number"
+        },
+        "draftSubtotal": {
+          "name": "下書き税抜金額",
+          "type": "formula",
+          "formula": "draftLineSubtotal"
+        },
+        "remoteLineId": {
+          "name": "freee明細ID",
+          "type": "rich_text"
+        },
+        "source": {
+          "name": "取得元",
+          "type": "select",
+          "options": [
+            "Notion下書き",
+            "freee現在値"
+          ]
+        },
+        "memo": {
+          "name": "備考",
+          "type": "rich_text"
+        },
+        "summary": {
+          "name": "摘要",
+          "type": "rich_text"
+        },
+        "sourceQuoteLine": {
+          "name": "元見積明細",
+          "type": "relation",
+          "target": "quoteLine",
+          "cardinality": "single"
+        }
+      }
+    },
+    "counterparty": {
+      "name": "取引先マスタ",
+      "existingLookup": true,
+      "properties": {
+        "title": {
+          "name": "名前",
+          "type": "title"
+        },
+        "remotePartner": {
+          "name": "freee取引先ID",
+          "type": "rich_text"
+        }
+      }
+    }
+  },
+  "formulas": {
+    "copyPrice": {
+      "expression": "if(prop(\"価格品目\").length() == 1, prop(\"価格品目\").first().prop(\"単価\"), toNumber(\"\"))",
+      "install": "ui_when_cross_source_validation_fails"
+    },
+    "copyUnit": {
+      "expression": "if(prop(\"価格品目\").length() == 1, prop(\"価格品目\").first().prop(\"単価基準\"), \"\")",
+      "install": "ui_when_cross_source_validation_fails"
+    },
+    "copySubtotal": {
+      "expression": "lets(q, prop(\"工数・数量(請求用)\"), p, prop(\"帳票転記単価\"), if(format(q) == \"\" or format(p) == \"\", toNumber(\"\"), q * p))"
+    },
+    "lineOrder": {
+      "expression": "if(prop(\"{{TARGET_RELATION}}\").length() != 1, toNumber(\"\"), lets(taskId, id(), rowIndex, prop(\"{{TARGET_RELATION}}\").first().prop(\"対象タスク順\").findIndex(id(current) == taskId), if(rowIndex < 0, toNumber(\"\"), rowIndex + 1)))",
+      "install": "ui_when_cross_source_validation_fails"
+    },
+    "dueDate": {
+      "expression": "let(d, {{triggered_date}}, dateSubtract(dateAdd(dateSubtract(d, date(d) - 1, \"days\"), 2, \"months\"), 1, \"days\"))",
+      "install": "ui",
+      "parameters": {
+        "triggered_date": "Insert the Notion Date triggered token."
+      }
+    },
+    "draftLineSubtotal": {
+      "expression": "lets(q, prop(\"数量\"), p, prop(\"単価\"), if(format(q) == \"\" or format(p) == \"\", toNumber(\"\"), floor(round(q * p * 1000000) / 1000000)))"
+    },
+    "draftTotal": {
+      "expression": "lets(lines, prop(\"{{DETAILS_RELATION}}\"), incomplete, lines.length() == 0 or lines.some(format(current.prop(\"数量\")) == \"\" or format(current.prop(\"単価\")) == \"\" or format(current.prop(\"税率\")) == \"\" or (current.prop(\"税率\") != 0 and current.prop(\"税率\") != 8 and current.prop(\"税率\") != 10)), bases, lines.map(lets(raw, current.prop(\"数量\") * current.prop(\"単価\"), sign(raw) * floor(abs(raw)))), subtotal, bases.sum(), rates, unique(lines.map(current.prop(\"税率\"))), tax, rates.map(lets(rate, current, base, lines.filter(current.prop(\"税率\") == rate).map(lets(raw, current.prop(\"数量\") * current.prop(\"単価\"), sign(raw) * floor(abs(raw)))).sum(), rawTax, base * rate / 100, sign(rawTax) * floor(abs(rawTax)))).sum(), if(incomplete, \"未確定\", \"税抜 \" + format(subtotal) + \" / 消費税 \" + format(tax) + \" / 税込 \" + format(subtotal + tax)))",
+      "install": "ui_when_cross_source_validation_fails"
+    }
+  },
+  "buttons": {
+    "createQuote": {
+      "kind": "database_button",
+      "label": "見積下書きを作成",
+      "placedOn": [
+        "project"
+      ],
+      "mode": "notion_ui",
+      "orderedActions": [
+        {
+          "do": "define_variable",
+          "name": "selectedTasks",
+          "notionFormula": "{{current_page}}.prop(\"タスク一覧\").filter(current.prop(\"帳票作成対象\"))"
+        },
+        {
+          "do": "add_page",
+          "to": "quote",
+          "output": "newHeader",
+          "set": {
+            "title": "{{current_page.title}} 見積書",
+            "subject": "{{current_page.title}}_見積書",
+            "project": "{{current_page}}",
+            "date": "{{triggered_date}}",
+            "company": "{{FREEE_COMPANY_ID}}",
+            "partner": {
+              "notionFormula": "let(partners, {{current_page}}.prop(\"取引先\"), if(partners.length() == 1, partners.first().prop(\"freee取引先ID\"), \"\"))"
+            },
+            "inputState": "Notion下書き",
+            "syncState": "未同期",
+            "expectedLines": {
+              "notionFormula": "{{selectedTasks}}.length()"
+            }
+          }
+        },
+        {
+          "do": "edit_created_page",
+          "page": "{{newHeader}}",
+          "set": {
+            "taskOrder": "{{selectedTasks}}",
+            "generationId": {
+              "notionFormula": "id({{newHeader}})"
+            }
+          }
+        },
+        {
+          "do": "edit_pages",
+          "pages": "{{selectedTasks}}",
+          "replace": {
+            "quoteTarget": "{{newHeader}}"
+          }
+        }
+      ]
+    },
+    "register": {
+      "kind": "database_button",
+      "label": "freeeに登録",
+      "placedOn": [
+        "quote",
+        "invoice"
+      ],
+      "mode": "notion_ui",
+      "orderedActions": [
+        {
+          "do": "edit_this_page",
+          "set": {
+            "registrationRequestedAt": "{{triggered_date_and_time}}"
+          }
+        }
+      ]
+    },
+    "copyQuote": {
+      "kind": "database_button",
+      "label": "この見積から請求下書きを作成",
+      "placedOn": [
+        "quote"
+      ],
+      "mode": "notion_ui",
+      "view": "syncedQuotesForInvoice",
+      "orderedActions": [
+        {
+          "do": "add_page",
+          "to": "invoice",
+          "output": "newHeader",
+          "set": {
+            "title": "{{current_page.project.title}} 請求書",
+            "subject": "{{current_page.project.title}}_請求書",
+            "project": "{{current_page.project}}",
+            "sourceQuote": "{{current_page}}",
+            "company": "{{current_page.company}}",
+            "partner": "{{current_page.partner}}",
+            "date": "{{triggered_date}}",
+            "paymentDate": {
+              "formula": "dueDate"
+            },
+            "inputState": "Notion下書き",
+            "syncState": "未同期",
+            "expectedLines": {
+              "notionFormula": "{{current_page}}.prop(\"見積明細\").length()"
+            }
+          }
+        },
+        {
+          "do": "define_variable",
+          "name": "sourceLines",
+          "notionFormula": "{{current_page}}.prop(\"見積明細\")"
+        },
+        {
+          "do": "edit_pages",
+          "pages": "{{sourceLines}}",
+          "replace": {
+            "invoiceTarget": "{{newHeader}}"
+          }
+        }
+      ]
+    },
+    "sync": {
+      "kind": "database_button",
+      "label": "freeeから最新情報を同期",
+      "placedOn": [
+        "quote",
+        "invoice"
+      ],
+      "mode": "notion_ui",
+      "orderedActions": [
+        {
+          "do": "edit_this_page",
+          "set": {
+            "syncRequestedAt": "{{triggered_date_and_time}}"
+          }
+        }
+      ]
+    },
+    "createInvoice": {
+      "kind": "database_button",
+      "label": "請求下書きを作成",
+      "placedOn": [
+        "project"
+      ],
+      "mode": "notion_ui",
+      "orderedActions": [
+        {
+          "do": "define_variable",
+          "name": "selectedTasks",
+          "notionFormula": "{{current_page}}.prop(\"タスク一覧\").filter(current.prop(\"帳票作成対象\"))"
+        },
+        {
+          "do": "add_page",
+          "to": "invoice",
+          "output": "newHeader",
+          "set": {
+            "title": "{{current_page.title}} 請求書",
+            "subject": "{{current_page.title}}_請求書",
+            "project": "{{current_page}}",
+            "date": "{{triggered_date}}",
+            "company": "{{FREEE_COMPANY_ID}}",
+            "partner": {
+              "notionFormula": "let(partners, {{current_page}}.prop(\"取引先\"), if(partners.length() == 1, partners.first().prop(\"freee取引先ID\"), \"\"))"
+            },
+            "inputState": "Notion下書き",
+            "syncState": "未同期",
+            "expectedLines": {
+              "notionFormula": "{{selectedTasks}}.length()"
+            },
+            "paymentDate": {
+              "formula": "dueDate"
+            }
+          }
+        },
+        {
+          "do": "edit_created_page",
+          "page": "{{newHeader}}",
+          "set": {
+            "taskOrder": "{{selectedTasks}}",
+            "generationId": {
+              "notionFormula": "id({{newHeader}})"
+            }
+          }
+        },
+        {
+          "do": "edit_pages",
+          "pages": "{{selectedTasks}}",
+          "replace": {
+            "invoiceTarget": "{{newHeader}}"
+          }
+        }
+      ]
+    }
+  },
+  "automations": {
+    "quoteLines": {
+      "mode": "notion_ui",
+      "on": "task",
+      "trigger": {
+        "event": "property_edited",
+        "property": "quoteTarget"
+      },
+      "orderedActions": [
+        {
+          "do": "add_page",
+          "to": "quoteLine",
+          "set": {
+            "title": "{{trigger_page.title}}",
+            "parent": "{{trigger_page.quoteTarget}}",
+            "task": "{{trigger_page}}",
+            "priceItem": "{{trigger_page.priceItem}}",
+            "quantity": "{{trigger_page.quantity}}",
+            "unitPrice": "{{trigger_page.copyPrice}}",
+            "unit": "{{trigger_page.copyUnit}}",
+            "taxRate": "{{DEFAULT_TAX_RATE}}",
+            "lineNumber": "{{trigger_page.quoteLineNumber}}",
+            "subtotal": "{{trigger_page.copySubtotal}}",
+            "source": "Notion下書き"
+          }
+        }
+      ]
+    },
+    "invoiceLines": {
+      "mode": "notion_ui",
+      "on": "task",
+      "trigger": {
+        "event": "property_edited",
+        "property": "invoiceTarget"
+      },
+      "orderedActions": [
+        {
+          "do": "add_page",
+          "to": "invoiceLine",
+          "set": {
+            "title": "{{trigger_page.title}}",
+            "parent": "{{trigger_page.invoiceTarget}}",
+            "task": "{{trigger_page}}",
+            "priceItem": "{{trigger_page.priceItem}}",
+            "quantity": "{{trigger_page.quantity}}",
+            "unitPrice": "{{trigger_page.copyPrice}}",
+            "unit": "{{trigger_page.copyUnit}}",
+            "taxRate": "{{DEFAULT_TAX_RATE}}",
+            "lineNumber": "{{trigger_page.invoiceLineNumber}}",
+            "subtotal": "{{trigger_page.copySubtotal}}",
+            "source": "Notion下書き"
+          }
+        }
+      ]
+    },
+    "invoiceLinesFromQuote": {
+      "mode": "notion_ui",
+      "on": "quoteLine",
+      "trigger": {
+        "event": "property_edited",
+        "property": "invoiceTarget"
+      },
+      "orderedActions": [
+        {
+          "do": "add_page",
+          "to": "invoiceLine",
+          "set": {
+            "title": "{{trigger_page.title}}",
+            "parent": "{{trigger_page.invoiceTarget}}",
+            "sourceQuoteLine": "{{trigger_page}}",
+            "priceItem": "{{trigger_page.priceItem}}",
+            "quantity": "{{trigger_page.quantity}}",
+            "unitPrice": "{{trigger_page.unitPrice}}",
+            "unit": "{{trigger_page.unit}}",
+            "taxRate": "{{trigger_page.taxRate}}",
+            "lineNumber": "{{trigger_page.lineNumber}}",
+            "subtotal": "{{trigger_page.subtotal}}",
+            "source": "Notion下書き"
+          }
+        }
+      ]
+    }
+  },
+  "views": {
+    "projectTasks": {
+      "source": "task",
+      "hostTemplate": "project",
+      "filter": {
+        "field": "project",
+        "operator": "contains",
+        "value": "{{current_project}}"
+      },
+      "columns": [
+        "title",
+        "selected",
+        "priceItem",
+        "quantity"
+      ],
+      "mode": "linked_view"
+    },
+    "syncedQuotesForInvoice": {
+      "source": "quote",
+      "filter": {
+        "and": [
+          {
+            "field": "inputState",
+            "operator": "equals",
+            "value": "freee登録済"
+          },
+          {
+            "field": "syncState",
+            "operator": "equals",
+            "value": "同期済"
+          },
+          {
+            "field": "remoteId",
+            "operator": "is_not_empty"
+          }
+        ]
+      },
+      "columns": [
+        "title",
+        "subject",
+        "syncState",
+        "copyQuote"
+      ],
+      "mode": "database_view"
+    },
+    "quoteLinesInTemplate": {
+      "source": "quoteLine",
+      "hostTemplate": "quote",
+      "filter": {
+        "field": "parent",
+        "operator": "contains",
+        "value": "{{current_quote}}"
+      },
+      "sort": [
+        {
+          "field": "lineNumber",
+          "direction": "ascending"
+        }
+      ],
+      "mode": "linked_view"
+    },
+    "invoiceLinesInTemplate": {
+      "source": "invoiceLine",
+      "hostTemplate": "invoice",
+      "filter": {
+        "field": "parent",
+        "operator": "contains",
+        "value": "{{current_invoice}}"
+      },
+      "sort": [
+        {
+          "field": "lineNumber",
+          "direction": "ascending"
+        }
+      ],
+      "mode": "linked_view"
+    }
+  },
+  "layouts": {
+    "project": {
+      "buttons": [
+        "createQuote",
+        "createInvoice"
+      ],
+      "near": "projectTasks"
+    },
+    "quote": {
+      "buttons": [
+        "register",
+        "sync"
+      ],
+      "near": "quoteLinesInTemplate",
+      "results": [
+        "registrationResult",
+        "syncResult"
+      ],
+      "technicalVisibility": "hide_if_empty"
+    },
+    "invoice": {
+      "buttons": [
+        "register",
+        "sync"
+      ],
+      "near": "invoiceLinesInTemplate",
+      "results": [
+        "registrationResult",
+        "syncResult"
+      ],
+      "technicalVisibility": "hide_if_empty"
+    }
+  },
+  "externalIntegration": {
+    "columns": [
+      "registrationRequestedAt",
+      "registrationResult",
+      "syncRequestedAt",
+      "syncResult"
+    ],
+    "enabledByDefault": false,
+    "requestTimestampResolution": "minute",
+    "registerPath": "first-registration",
+    "syncPath": "single-document source of truth",
+    "sourceOfTruthAfterRegistration": "freee",
+    "noAutomaticResendOnUnknown": true
+  }
+}

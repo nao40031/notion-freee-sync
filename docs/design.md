@@ -36,3 +36,26 @@ The formal-flow E2E uses two fictional mapping configurations, fake HTTP impleme
 The `external_ops` actions added to `src/formal-sqlite-gate.py` and the matching `createGateLedger` methods in `src/formal-sync.mjs` share the registered-sync lease, audit and durable operation table; no separate journal or database was introduced. `src/formal-registration.mjs` wires first registration to the same API-client composition and ledger, and the freee client exposes only a one-shot quotation/invoice POST. A deployment-specific executable host, real secure approval provider, Windows credential store, and live API integration remain outside this candidate.
 
 `src/scheduled-runner.mjs` wraps exactly one invocation with sanitized lifecycle events. `scripts/run-configured-sync.mjs` loads a host module from outside the repository and executes its configured service once; the service itself owns the SQLite lease. This provides an OS-scheduler entry point without putting credentials or project settings in the Public repository. Task registration/enablement remains a deployment operation.
+
+## Phase 2 native Notion workspace
+
+The [declarative definition](notion-workspace.json) supplies fields, relations, formulas, button steps, database automation steps, and view/layout requirements. The seven core sources use the adopter's existing counterparty lookup. A project owns the tasks selected for drafting. Ordered task references on a generated document allow independent automation actions to assign stable line numbers. A copied invoice retains the source quotation and its source line relations. A direct invoice uses the selected tasks and leaves the source quotation relations empty.
+
+```mermaid
+erDiagram
+    COUNTERPARTY ||--o{ PROJECT : supplies_partner
+    PROJECT ||--o{ TASK : contains
+    PRICE_ITEM o|--o{ TASK : prices
+    PROJECT ||--o{ QUOTATION : groups
+    PROJECT ||--o{ INVOICE : groups
+    QUOTATION ||--o{ QUOTATION_LINE : contains
+    INVOICE ||--o{ INVOICE_LINE : contains
+    TASK o|--o{ QUOTATION_LINE : sources
+    TASK o|--o{ INVOICE_LINE : sources
+    PRICE_ITEM o|--o{ QUOTATION_LINE : refers_to
+    PRICE_ITEM o|--o{ INVOICE_LINE : refers_to
+    QUOTATION o|--o{ INVOICE : copied_from
+    QUOTATION_LINE o|--o{ INVOICE_LINE : copied_from
+```
+
+The register and sync buttons only record a request on the current page. An adopting host can bind eligible registration requests to `runNotionButtonFirstRegistration` through the same preflight, ledger and write verification used by existing callers. The existing interactive entry remains available for its own flows. A host should use the stable page ID and request timestamp, verify the fixed payload again before POST, and maintain the no-repeat behavior for an unknown result. Single-document sync updates only its requested registered document. The request interface is independent of whether the host is triggered by a scheduler or, in a later deployment, by a webhook.

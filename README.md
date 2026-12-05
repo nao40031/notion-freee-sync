@@ -74,4 +74,4 @@ MIT. Copyright (c) 2026 Oshino. See [LICENSE](LICENSE) and [third-party notices]
 - Never retry a create after an unknown result. Read back and reconcile one exact candidate; otherwise stop.
 - Do not widen policy, targets, data sources, properties, or actions just to make a plan pass.
 
-See [setup](docs/setup.md), [design](docs/design.md), [function matrix](docs/function-matrix.md), [integration compatibility](docs/integration-compatibility.md), and [release checklist](docs/release-checklist.md).
+See [setup](docs/setup.md), [design](docs/design.md), [function matrix](docs/function-matrix.md), [integration compatibility](docs/integration-compatibility.md), and [release checklist](docs/release-checklist.md). The [Notion workspace definition](docs/notion-workspace.json) records the reusable data sources, formulas, views, and native button and automation actions for the optional Phase 2 entry.
