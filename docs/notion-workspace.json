@@ -780,7 +780,7 @@
         {
           "do": "define_variable",
           "name": "selectedTasks",
-          "notionFormula": "{{current_page}}.prop(\"タスク一覧\")"
+          "notionFormula": "{{current_page}}.prop(\"タスク一覧\").filter(current.prop(\"帳票作成対象\"))"
         },
         {
           "do": "add_page",
@@ -823,7 +823,19 @@
           }
         }
       ],
-      "observedSequence": "2026-12-07 read-only saved-UI readback; taskOrder is assigned on header creation, task relation is changed next, then generationId is set to id()."
+      "observedSequence": "2026-12-07 read-only saved-UI readback; taskOrder is assigned on header creation, task relation is changed next, then generationId is set to id().",
+      "implementationIntent": "Rebuild using one canonical checkedTasks variable filtered by 帳票作成対象; use that same variable for expectedLines, 対象タスク順, and the pages whose invoice relation is replaced. This keeps the header order/count and generated lines aligned.",
+      "observedProduction": {
+        "capturedDate": "2026-12-07",
+        "selector": "このページ . タスク一覧",
+        "addInvoice.expectedLines": "length(変数1)",
+        "addInvoice.taskOrder": "変数1",
+        "editPages": "変数1の生成先請求書を新規ページに置換",
+        "filterDisplayed": "none in the saved selector or edit-pages action",
+        "temporaryGenerationId": "format(トリガーされた時間) assigned at creation",
+        "finalGenerationId": "id() assigned after the relation-edit action",
+        "difference": "Saved production selector is unfiltered, while this public reconstruction recipe filters to 帳票作成対象."
+      }
     }
   },
   "automations": {
@@ -893,7 +905,9 @@
           "do": "add_page",
           "to": "invoiceLine",
           "set": {
-            "title": "{{trigger_page.title}}",
+            "title": {
+              "notionFormula": "format({{trigger_page.title}})"
+            },
             "parent": "{{trigger_page.invoiceTarget}}",
             "sourceQuoteLine": "{{trigger_page}}",
             "quantity": "{{trigger_page.quantity}}",
@@ -901,12 +915,12 @@
             "unit": "{{trigger_page.unit}}",
             "taxRate": "{{trigger_page.taxRate}}",
             "lineNumber": "{{trigger_page.lineNumber}}",
-            "subtotal": "{{trigger_page.subtotal}}",
+            "subtotal": "{{trigger_page.draftSubtotal}}",
             "source": "Notion下書き"
           }
         }
       ],
-      "observedMapping": "2026-12-07 read-only saved-UI readback: quote-line to invoice-line mapping does not assign priceItem; copies title, destination invoice, source quote line, quantity, unit price, unit, tax rate, line number, subtotal, and source Notion下書き."
+      "observedMapping": "Saved UI readback 2026-12-07: 明細名 = format(トリガーページ.明細名); 請求書 = トリガーページ.生成先請求書; 元見積明細 = トリガーページ; 数量/単価/単位/税率/行番号 copy from trigger page; 税抜金額 = トリガーページ.下書き税抜金額 (draftSubtotal, not synchronized subtotal); 取得元 = Notion下書き. No 価格品目 assignment."
     }
   },
   "views": {
