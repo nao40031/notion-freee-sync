@@ -51,7 +51,7 @@ test("Notion button requires its own entry and exact request timestamp",async()=
     await assert.rejects(()=>runFirstRegistration({request,...ports,
       approvalProvider:preview=>approve(preview,request.notion_button_requested_at)}),/registration_approval_scope_invalid/);
     await assert.rejects(()=>runNotionButtonFirstRegistration({request,...ports,
-      approvalProvider:preview=>approve(preview,"2000-01-01T00:00:00.000Z")}),/registration_approval_scope_invalid/);
+      approvalProvider:preview=>approve(preview,new Date(Date.UTC(2000,0,1)).toISOString())}),/registration_approval_scope_invalid/);
     assert.equal(world.posts,0);
     assert.equal((await runNotionButtonFirstRegistration({request,...ports,
       approvalProvider:preview=>approve(preview,request.notion_button_requested_at)})).status,"complete");
