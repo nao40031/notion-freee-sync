@@ -793,7 +793,7 @@
             "date": "{{triggered_date}}",
             "company": "{{FREEE_COMPANY_ID}}",
             "partner": {
-              "notionFormula": "{{current_page}}.prop(\"🏢取引先\").first().prop(\"freee取引先ID\")"
+              "notionFormula": "{{current_page}}.prop(\"取引先\").first().prop(\"freee取引先ID\")"
             },
             "inputState": "Notion下書き",
             "syncState": "未同期",
@@ -803,7 +803,10 @@
             "paymentDate": {
               "formula": "dueDate"
             },
-            "taskOrder": "{{selectedTasks}}"
+            "taskOrder": "{{selectedTasks}}",
+            "generationId": {
+              "notionFormula": "format({{triggered_time}})"
+            }
           }
         },
         {
@@ -832,14 +835,14 @@
         "addInvoice.taskOrder": "変数1",
         "editPages": "変数1の生成先請求書を新規ページに置換",
         "filterDisplayed": "帳票作成対象のチェック済みタスクだけをfilter",
-        "temporaryGenerationId": "format(トリガーされた時間) assigned at creation",
+        "temporaryGenerationId": "format(トリガーされた時間) をステップ2の生成要求IDへ設定",
         "finalGenerationId": "id() assigned after the relation-edit action",
         "difference": "保存済み⑤も帳票作成対象でfilterされ、Public再構築手順と同じ選択集合を使う。",
         "expectedLines": "length(変数1)",
         "taskOrder": "変数1",
         "invoiceTitle": "このページ.名前",
         "invoiceSubject": "このページ.名前 + \"_請求書\"",
-        "partner": "このページ.🏢取引先.first().freee取引先ID (length guardなし)",
+        "partner": "実UI表記: このページ.🏢取引先.first().freee取引先ID (length guardなし); Public再構築の論理名は dataSources.project.properties.counterparty.name の「取引先」",
         "regression": "2026-12-07: one Notion-only run in a dedicated test project passed: one invoice, expected two ordered lines; unchecked and other-project checked tasks remained unchanged. No freee API write. Detailed test-only evidence is retained in Notion; no record IDs or amounts in this public file."
       }
     }
