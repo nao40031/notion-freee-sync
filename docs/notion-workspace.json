@@ -787,13 +787,13 @@
           "to": "invoice",
           "output": "newHeader",
           "set": {
-            "title": "{{current_page.title}} 請求書",
+            "title": "{{current_page.title}}",
             "subject": "{{current_page.title}}_請求書",
             "project": "{{current_page}}",
             "date": "{{triggered_date}}",
             "company": "{{FREEE_COMPANY_ID}}",
             "partner": {
-              "notionFormula": "let(partners, {{current_page}}.prop(\"取引先\"), if(partners.length() == 1, partners.first().prop(\"freee取引先ID\"), \"\"))"
+              "notionFormula": "{{current_page}}.prop(\"🏢取引先\").first().prop(\"freee取引先ID\")"
             },
             "inputState": "Notion下書き",
             "syncState": "未同期",
@@ -823,18 +823,24 @@
           }
         }
       ],
-      "observedSequence": "2026-12-07 read-only saved-UI readback; taskOrder is assigned on header creation, task relation is changed next, then generationId is set to id().",
-      "implementationIntent": "Rebuild using one canonical checkedTasks variable filtered by 帳票作成対象; use that same variable for expectedLines, 対象タスク順, and the pages whose invoice relation is replaced. This keeps the header order/count and generated lines aligned.",
+      "observedSequence": "2026-12-07 saved-UI readback after the selected-task formula update; target order/count come from 変数1, followed by same-variable relation replacement and generationId=id().",
+      "implementationIntent": "Rebuild using one canonical checkedTasks variable filtered by 帳票作成対象; use that same variable for expectedLines, 対象タスク順, and the pages whose invoice relation is replaced. The saved production selector now follows this checked-only condition.",
       "observedProduction": {
         "capturedDate": "2026-12-07",
-        "selector": "このページ . タスク一覧",
+        "selector": "このページ . タスク一覧.filter(current . 帳票作成対象)",
         "addInvoice.expectedLines": "length(変数1)",
         "addInvoice.taskOrder": "変数1",
         "editPages": "変数1の生成先請求書を新規ページに置換",
-        "filterDisplayed": "none in the saved selector or edit-pages action",
+        "filterDisplayed": "帳票作成対象のチェック済みタスクだけをfilter",
         "temporaryGenerationId": "format(トリガーされた時間) assigned at creation",
         "finalGenerationId": "id() assigned after the relation-edit action",
-        "difference": "Saved production selector is unfiltered, while this public reconstruction recipe filters to 帳票作成対象."
+        "difference": "保存済み⑤も帳票作成対象でfilterされ、Public再構築手順と同じ選択集合を使う。",
+        "expectedLines": "length(変数1)",
+        "taskOrder": "変数1",
+        "invoiceTitle": "このページ.名前",
+        "invoiceSubject": "このページ.名前 + \"_請求書\"",
+        "partner": "このページ.🏢取引先.first().freee取引先ID (length guardなし)",
+        "regression": "2026-12-07: one Notion-only run in a dedicated test project passed: one invoice, expected two ordered lines; unchecked and other-project checked tasks remained unchanged. No freee API write. Detailed test-only evidence is retained in Notion; no record IDs or amounts in this public file."
       }
     }
   },
