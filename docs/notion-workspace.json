@@ -1055,6 +1055,14 @@
     "registerPath": "first-registration",
     "syncPath": "single-document source of truth",
     "sourceOfTruthAfterRegistration": "freee",
-    "noAutomaticResendOnUnknown": true
+    "noAutomaticResendOnUnknown": true,
+    "operationalActivation": {
+      "pollInterval": "PT1M",
+      "requiresInteractiveUserLogon": true,
+      "overlapPolicy": "IgnoreNew",
+      "requestCutoff": "Configure requestNotBefore as an ISO-8601 UTC timestamp; earlier requests are excluded.",
+      "requestExpiry": "none; requests remain queued while the worker is offline.",
+      "rollback": "Disable the dedicated task, restore mode observe, and remove the active runner argument."
+    }
   }
 }
